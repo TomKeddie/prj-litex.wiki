@@ -118,3 +118,18 @@ soc.register_mem("vexriscv_debug", 0xf00f0000, soc.cpu.debug_bus, 0x10)
 
 #### [Server for Serial Debug Bridge](https://github.com/TomKeddie/prj-litex/blob/master/icebreaker/oshcat/hw/debug.sh#L1)
 `litex_server --uart --uart-port /dev/ttyUSB3`
+
+## Xilinx IP instantiation
+
+#### [ILA](https://github.com/TomKeddie/prj-litex/blob/master/arty/usb/hw/arty-usb.py#L614)
+```
+platform.add_source("ila_0/ila_0.xci")
+probe0 = Signal(6)
+self.comb += probe0.eq(Cat(spi_pads.clk, spi_pads.cs_n, spi_pads.wp, spi_pads.hold, spi_pads.miso, spi_pads.mosi))
+self.specials += [
+    Instance("ila_0", i_clk=ClockSignal(), i_probe0=probe0, i_probe1=debugreg),
+]
+platform.toolchain.additional_commands +=  [
+    "write_debug_probes -force {build_name}.ltx",
+]
+```
