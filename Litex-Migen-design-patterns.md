@@ -42,14 +42,20 @@ fsm.act("DUMMY",
 .
 .
 ```
-## GPIO 
-#### [Output](https://github.com/TomKeddie/prj-litex/blob/master/arty/blink/hw/blink.py#L23)
+## IO 
+#### [Simple Input](https://github.com/TomKeddie/prj-litex/blob/master/arty/usb/hw/arty-usb.py#L568)
+`self.comb += self.cpu.reset.eq(platform.request("user_btn", 3))`
+
+#### [Simple Output]()
+`TBD`
+
+#### [CSR GPIO Output](https://github.com/TomKeddie/prj-litex/blob/master/arty/blink/hw/blink.py#L23)
 ```
 led_pad = platform.request("rgb_led", 0)
 soc.submodules.leds = gpio.GPIOOut(led_pad.g)
 soc.add_csr("leds")
 ```
-#### [Input]()
+#### [CSR GPIO Input]()
 ```
 TBD
 ```
