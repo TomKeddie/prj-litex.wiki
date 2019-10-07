@@ -1,7 +1,3 @@
-# Table of Contents
-1. [Declaration](#1)
-1. [Combinatorial](#1)
-
 ## [Declaration](https://github.com/TomKeddie/prj-litex/blob/master/arty/usb/hw/arty-usb.py#L240)
 `cfg = Signal(32)`
 
@@ -18,6 +14,26 @@
 `boot.eq(self.ctrl.storage[2] & self.ctrl.storage[3] & ~self.ctrl.storage[4] & self.ctrl.storage[5] & ~self.ctrl.storage[6] & self.ctrl.storage[7])`
 #### [Or](https://github.com/TomKeddie/prj-litex/blob/master/arty/usb/hw/arty-usb.py#L267)
 `reset.eq(ResetSignal() | self.reset)`
+
+## [State Machine](https://github.com/TomKeddie/prj-litex/blob/master/arty/usb/hw/arty-usb.py#L125)
+```
+fsm = FSM(reset_state="IDLE")
+self.submodules += fsm
+fsm.act("IDLE",
+        If(boot & ~boot_1d, NextState("DUMMY")))
+fsm.act("DUMMY",
+        icape2_input.eq(c_dummy_word),
+        icape2_wr.eq(1),
+        icape2_cs.eq(1),
+        NextState("SYNC"))
+ fsm.act("SYNC",
+        icape2_input.eq(c_sync_word),
+        icape2_wr.eq(1),
+        icape2_cs.eq(1),
+        NextState("NOOP1"))
+.
+.
+```
 
 ## [CSR Status](https://github.com/TomKeddie/prj-litex/blob/master/arty/usb/hw/arty-usb.py#L235)
 ```
@@ -38,3 +54,31 @@ cfg.eq(self.cfg1.storage)
 ## [Explicit Clock](https://github.com/TomKeddie/prj-litex/blob/master/arty/usb/hw/arty-usb.py#L115)
 `clk = ClockSignal()`
 
+## [Primitive instantiation](https://github.com/TomKeddie/prj-litex/blob/master/arty/usb/hw/arty-usb.py#L73)
+```
+self.specials += [
+    Instance("BUFR", p_BUFR_DIVIDE="4", i_CE=1, i_CLR=0, i_I=self.cd_clk100.clk, o_O=eth_clk),
+]
+```
+
+## Debug
+#### [Ethernet Debug Bridge](https://github.com/TomKeddie/prj-litex/blob/master/arty/usb/hw/arty-usb.py#L681)
+```
+self.submodules.etherbone = LiteEthEtherbone(self.ethcore.udp, 20000)
+.
+.
+self.register_mem("vexriscv_debug", 0xf00f0000, self.cpu.debug_bus, 0x10)
+```
+
+#### [Server for Ethernet Debug Bridge](https://github.com/TomKeddie/prj-litex/blob/master/arty/usb/hw/debug.sh#L1)
+`litex_server --udp --udp-ip 192.168.1.50 --udp-port 20000`
+
+#### [Serial Debug Bridge](https://github.com/TomKeddie/prj-litex/blob/master/icebreaker/oshcat/hw/oshcat.py#L110)
+```
+soc.submodules.uartbridge = UARTWishboneBridge(platform.request("serial2"), int(sys_clk_freq), baudrate=115200)
+soc.add_wb_master(soc.uartbridge.wishbone)
+soc.register_mem("vexriscv_debug", 0xf00f0000, soc.cpu.debug_bus, 0x10)
+```
+
+#### [Server for Serial Debug Bridge](https://github.com/TomKeddie/prj-litex/blob/master/icebreaker/oshcat/hw/debug.sh#L1)
+`litex_server --uart --uart-port /dev/ttyUSB3`
