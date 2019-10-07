@@ -17,7 +17,7 @@
 
 ## [Concatentation](https://github.com/TomKeddie/prj-litex/blob/master/arty/usb/hw/arty-usb.py#L542)
 
-```self.submodules.rgbdirect = gpio.GPIOOut(Cat(rgbleddirect.r, rgbleddirect.g, rgbleddirect.b))```
+```Cat(rgbleddirect.r, rgbleddirect.g, rgbleddirect.b)```
 
 generates
 
