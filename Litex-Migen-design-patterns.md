@@ -1,6 +1,6 @@
 # Table of Contents
+1. [Declaration](#1)
 1. [Combinatorial](#1)
-1. 
 
 ## [Declaration](https://github.com/TomKeddie/prj-litex/blob/master/arty/usb/hw/arty-usb.py#L240)
 `cfg = Signal(32)`
