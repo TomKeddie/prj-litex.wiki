@@ -87,7 +87,7 @@ self.cfg1 = CSRStorage(size=8)
 cfg.eq(self.cfg1.storage)
 ```
 
-## [Explicit Clock](https://github.com/TomKeddie/prj-litex/blob/master/arty/usb/hw/arty-usb.py#L115)
+## [Local Clock](https://github.com/TomKeddie/prj-litex/blob/master/arty/usb/hw/arty-usb.py#L115)
 `clk = ClockSignal()`
 
 ## [Primitive instantiation](https://github.com/TomKeddie/prj-litex/blob/master/arty/usb/hw/arty-usb.py#L73)
