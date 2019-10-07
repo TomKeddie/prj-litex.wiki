@@ -15,6 +15,14 @@
 #### [Or](https://github.com/TomKeddie/prj-litex/blob/master/arty/usb/hw/arty-usb.py#L267)
 `reset.eq(ResetSignal() | self.reset)`
 
+## [Concatentation](https://github.com/TomKeddie/prj-litex/blob/master/arty/usb/hw/arty-usb.py#L542)
+
+```self.submodules.rgbdirect = gpio.GPIOOut(Cat(rgbleddirect.r, rgbleddirect.g, rgbleddirect.b))```
+
+generates
+
+```assign {rgb_led1_b, rgb_led1_g, rgb_led1_r} = rgbdirect_storage;```
+
 ## [State Machine](https://github.com/TomKeddie/prj-litex/blob/master/arty/usb/hw/arty-usb.py#L125)
 ```
 fsm = FSM(reset_state="IDLE")
@@ -33,6 +41,34 @@ fsm.act("DUMMY",
         NextState("NOOP1"))
 .
 .
+```
+## GPIO 
+#### [Output](https://github.com/TomKeddie/prj-litex/blob/master/arty/blink/hw/blink.py#L23)
+```
+led_pad = platform.request("rgb_led", 0)
+soc.submodules.leds = gpio.GPIOOut(led_pad.g)
+soc.add_csr("leds")
+```
+#### [Input]()
+```
+TBD
+```
+#### [SubSignals](https://github.com/TomKeddie/prj-litex/blob/master/arty/usb/hw/arty-usb.py#L41)
+```
+_usb_pmod = [
+    ("usb", 0,
+     Subsignal("d_p", Pins("pmoda:0")),
+     Subsignal("d_n", Pins("pmoda:1")),
+     Subsignal("pullup", Pins("pmoda:2")),
+     Subsignal("led", Pins("pmoda:3")),
+     IOStandard("LVCMOS33")
+    ),
+]
+.
+.
+platform.add_extension(_usb_pmod)
+usb_pads = platform.request("usb")
+usb_iobuf = usbio.IoBuf(usb_pads.d_p, usb_pads.d_n, usb_pads.pullup)
 ```
 
 ## [CSR Status](https://github.com/TomKeddie/prj-litex/blob/master/arty/usb/hw/arty-usb.py#L235)
